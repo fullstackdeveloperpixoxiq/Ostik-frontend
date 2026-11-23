@@ -2007,19 +2007,6 @@ useEffect(() => {
               </a>
 
               <a
-                href="/power-banks"
-                className="
-                  text-lg
-                  font-semibold
-                  text-gray-600
-                  hover:text-[#00e603]
-                  transition-colors
-                "
-              >
-                Power Banks
-              </a>
-
-              <a
                 href="/bundles"
                 className="
                   text-lg
