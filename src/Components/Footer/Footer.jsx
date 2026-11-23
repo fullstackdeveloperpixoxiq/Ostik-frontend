@@ -179,7 +179,9 @@ const Footer = () => {
               {/* Instagram */}
 
               <a
-                href="#"
+                href="https://www.instagram.com/ostik_india/"
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label="Instagram"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition hover:border-[#00ff03] hover:text-[#00ff03]"
               >

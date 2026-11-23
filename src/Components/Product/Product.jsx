@@ -24,7 +24,7 @@ import Navbar from "../Navbar/Navbar";
 import Footer from "../Footer/Footer";
 
 const Products = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const categorySlug = searchParams.get("category");
   const searchQuery = searchParams.get("search");
@@ -92,6 +92,10 @@ const Products = () => {
 
   const [wishlistProducts, setWishlistProducts] = useState([]);
   const [wishlistLoadingId, setWishlistLoadingId] = useState(null);
+
+  // Product ids already in the cart -> button shows "Added to cart".
+  const [cartProductIds, setCartProductIds] = useState([]);
+  const [cartLoadingId, setCartLoadingId] = useState(null);
 
   // =========================================================
   // FILTER STATES
@@ -192,6 +196,51 @@ const Products = () => {
   }, [productParams, categorySlug, reloadKey]);
        
     
+  // =========================================================
+  // FETCH CART (which products are already added)
+  // =========================================================
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCartIds = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        if (active) setCartProductIds([]);
+        return;
+      }
+
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cart`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        const items = response.data?.cart?.items || [];
+        const ids = items
+          .map((item) => item.product?._id || item.product)
+          .filter(Boolean)
+          .map(String);
+
+        if (active) setCartProductIds(ids);
+      } catch (error) {
+        console.error("CART FETCH ERROR:", error);
+        if (active) setCartProductIds([]);
+      }
+    };
+
+    loadCartIds();
+
+    // Stay in sync when the cart changes elsewhere (navbar, cart page).
+    window.addEventListener("cartUpdated", loadCartIds);
+
+    return () => {
+      active = false;
+      window.removeEventListener("cartUpdated", loadCartIds);
+    };
+  }, []);
+
   // =========================================================
   // FETCH WISHLIST
   // =========================================================
@@ -599,6 +648,11 @@ const Products = () => {
     setMinPrice("");
     setMaxPrice("");
     setSortBy("relevant");
+
+    // Category / search filters live in the URL, so clear them there too.
+    if (searchParams.has("category") || searchParams.has("search")) {
+      setSearchParams({}, { replace: true });
+    }
   };
 
   // =========================================================
@@ -606,6 +660,14 @@ const Products = () => {
   // =========================================================
 
   const handleAddToCart = async (product) => {
+    // Already in cart -> take the user there instead of adding again.
+    if (cartProductIds.includes(String(product._id))) {
+      navigate("/cart");
+      return;
+    }
+
+    if (cartLoadingId) return;
+
     try {
       const token = localStorage.getItem("token");
 
@@ -633,6 +695,8 @@ const Products = () => {
         return;
       }
 
+      setCartLoadingId(product._id);
+
       const response = await axios.post(
         `${import.meta.env.VITE_API_URL}/api/cart`,
         {
@@ -646,6 +710,8 @@ const Products = () => {
           },
         }
       );
+      setCartProductIds((ids) => [...ids, String(product._id)]);
+
       //update cart count immediatly
       window.dispatchEvent(new Event("cartUpdated"))
 
@@ -673,6 +739,8 @@ const Products = () => {
         error.response?.data?.message ||
           "Failed to add product to cart"
       );
+    } finally {
+      setCartLoadingId(null);
     }
   };
 
@@ -1802,6 +1870,11 @@ const Products = () => {
 
                             {/* ADD TO CART */}
 
+                            {(() => {
+                              const inCart = cartProductIds.includes(String(product._id));
+                              const adding = cartLoadingId === product._id;
+                              const canBuy = inStock && variant;
+                              return (
                             <button
                               type="button"
                               onClick={() =>
@@ -1810,8 +1883,8 @@ const Products = () => {
                                 )
                               }
                               disabled={
-                                !inStock ||
-                                !variant
+                                adding ||
+                                (!inCart && !canBuy)
                               }
                               className={`
                                 mt-3
@@ -1833,8 +1906,9 @@ const Products = () => {
                                 sm:px-4
                                 sm:text-sm
                                 ${
-                                  inStock &&
-                                  variant
+                                  inCart
+                                    ? "border border-[#00c800] bg-white text-[#00a800] hover:bg-[#f0fff0]"
+                                    : canBuy
                                     ? "bg-[#00ff03] text-black hover:bg-[#00c800] hover:text-white"
                                     : "cursor-not-allowed bg-gray-200 text-gray-400"
                                 }
@@ -1843,12 +1917,17 @@ const Products = () => {
 
                               <ShoppingCart size={15} />
 
-                              {inStock &&
-                              variant
+                              {inCart
+                                ? "Added to cart"
+                                : adding
+                                ? "Adding..."
+                                : canBuy
                                 ? "Add to cart"
                                 : "Out of stock"}
 
                             </button>
+                              );
+                            })()}
 
                           </div>
 

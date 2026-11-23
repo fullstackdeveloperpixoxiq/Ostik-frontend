@@ -52,6 +52,47 @@ const ProductDetail = () => {
 
   const [cartLoading, setCartLoading] = useState(false);
 
+  // Variant ids already in the cart -> button shows "Added to cart".
+  const [cartVariantIds, setCartVariantIds] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCartVariantIds = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        if (active) setCartVariantIds([]);
+        return;
+      }
+
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/cart`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        const ids = (response.data?.cart?.items || [])
+          .map((item) => item.variant?._id || item.variant)
+          .filter(Boolean)
+          .map(String);
+
+        if (active) setCartVariantIds(ids);
+      } catch (error) {
+        console.error("Cart fetch error:", error);
+        if (active) setCartVariantIds([]);
+      }
+    };
+
+    loadCartVariantIds();
+    window.addEventListener("cartUpdated", loadCartVariantIds);
+
+    return () => {
+      active = false;
+      window.removeEventListener("cartUpdated", loadCartVariantIds);
+    };
+  }, []);
+
   const [reviewImageOpen, setReviewImageOpen]= useState(false);
   const [selectedReviewImages, setSelectedReviewImages]= useState([]);
   const [selectedReviewImage, setSelectedReviewImage]= useState(0);
@@ -318,6 +359,10 @@ const ProductDetail = () => {
   // VARIANT CHANGE
   // =========================================================
 
+  const isInCart =
+    !!selectedVariant &&
+    cartVariantIds.includes(String(selectedVariant._id));
+
   const handleVariantChange = (variant) => {
     setSelectedVariant(variant);
     setQuantity(1);
@@ -388,6 +433,14 @@ const previousReviewImage = () => {
   // =========================================================
 
   const handleAddToCart = async () => {
+    // Already in cart -> go to cart instead of adding again
+    if (isInCart) {
+      navigate("/cart");
+      return;
+    }
+
+    if (cartLoading) return;
+
     // Check login
     const token = localStorage.getItem("token");
 
@@ -439,6 +492,8 @@ const previousReviewImage = () => {
           },
         }
       );
+
+      setCartVariantIds((ids) => [...ids, String(selectedVariant._id)]);
 
       // Update cart count immediately
       window.dispatchEvent(new Event("cartUpdated"));
@@ -1117,14 +1172,16 @@ const previousReviewImage = () => {
                   disabled={
                     cartLoading ||
                     !selectedVariant ||
-                    isOutOfStock
+                    (!isInCart && isOutOfStock)
                   }
                   onClick={handleAddToCart}
-                  className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-black bg-white px-3 text-xs font-bold text-black transition hover:border-[#00ff03] hover:bg-[#00ff03] disabled:cursor-not-allowed disabled:opacity-40 sm:h-12 sm:gap-2 sm:px-5 sm:text-sm"
+                  className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 px-3 ${isInCart ? "border-[#00c800] bg-[#f0fff0] text-[#00a800] hover:bg-[#e0ffe0]" : "border-black bg-white text-black hover:border-[#00ff03] hover:bg-[#00ff03]"} text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 sm:h-12 sm:gap-2 sm:px-5 sm:text-sm`}
                 >
                   <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" />
 
-                  {cartLoading
+                  {isInCart
+                    ? "Added to Cart"
+                    : cartLoading
                     ? "Adding..."
                     : "Add to Cart"}
                 </button>

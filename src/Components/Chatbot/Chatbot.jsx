@@ -381,13 +381,13 @@ const Chatbot = () => {
           type="button"
           onClick={openChat}
           aria-label={`Open ${assistantName}`}
-          className="ostik-chat-launcher fixed bottom-[68px] right-4 z-[90] flex h-14 items-center gap-2 rounded-full bg-black pl-4 pr-4 text-white shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform hover:scale-[1.03] sm:bottom-[84px] sm:right-6 sm:pr-5"
+          className="ostik-chat-launcher fixed bottom-[68px] right-4 z-[90] flex h-12 items-center gap-2 rounded-full bg-black pl-3 pr-4 text-white sm:h-14 sm:pl-4 shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform hover:scale-[1.03] sm:bottom-[84px] sm:right-6 sm:pr-5"
         >
           <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white text-black">
             <img src="/ostikFavicon.png" alt="Ostik" className="h-[70%] w-[70%] object-contain" />
             {hasUnread && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-black bg-[#ff3b30]" />}
           </span>
-          <span className="hidden text-[14px] font-semibold sm:inline">Ask Ostik AI</span>
+          <span className="text-[13px] font-semibold sm:text-[14px]">Ask Ostik AI</span>
         </button>
       )}
 

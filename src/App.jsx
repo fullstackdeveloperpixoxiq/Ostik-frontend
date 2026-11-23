@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import MainLayout from './Layout/MainLayout'
 import { Toaster } from 'sonner'
 // Product listing and product detail are the most common entry pages
@@ -19,6 +19,7 @@ const Checkout = lazy(() => import('./Pages/Checkout/Checkout'))
 const OrderSuccess = lazy(() => import('./Pages/OrderSuccess/OrderSuccess'))
 const Orders = lazy(() => import('./Components/Orders/Orders'))
 const Contact = lazy(() => import('./Pages/Contact/Contact'))
+const About = lazy(() => import('./Pages/About/About'))
 const Profile = lazy(() => import('./Pages/Profile/Profile'))
 const ForgotPassword = lazy(() => import('./Pages/ForgotPassword/ForgotPassword'))
 const ForgotPasswordOTP = lazy(() => import('./Pages/ForgotPasswordOTP/ForgotPasswordOTP'))
@@ -185,6 +186,12 @@ function App() {
       path='/return&refund'
       element={<ReturnAndRefund/>}
       />
+      <Route path='/about' element={<About/>}/>
+
+      {/* Navbar category shortcuts -> product listing filtered by category slug */}
+      <Route path='/power-banks' element={<Navigate to='/products?category=power-banks' replace/>}/>
+      <Route path='/chargers' element={<Navigate to='/products?category=chargers' replace/>}/>
+      <Route path='/in-car' element={<Navigate to='/products?category=in-car' replace/>}/>
     </Routes>
     </Suspense>
 

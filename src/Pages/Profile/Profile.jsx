@@ -13,6 +13,7 @@ import {
   Save,
   LogOut,
   Camera,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
@@ -425,6 +426,16 @@ const Profile = () => {
     <div className="min-h-screen bg-gray-50 px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
 
       <div className="max-w-6xl mx-auto">
+
+        {/* BACK TO HOME */}
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="inline-flex items-center gap-2 mb-6 text-sm font-medium text-gray-600 hover:text-black transition-colors"
+        >
+          <ArrowLeft size={18} />
+          Back to Home
+        </button>
 
         {/* =====================================================
             HEADER

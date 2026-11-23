@@ -1253,19 +1253,7 @@ useEffect(() => {
                 In Car
               </a> */}
 
-              <a
-                href="/power-banks"
-                className="
-                  text-[18px]
-                  font-bold
-                  text-gray-600
-                  hover:text-[#00e603]
-                  transition-colors
-                  duration-300
-                "
-              >
-                Power Banks
-              </a>
+              
 
               <a
                 href="/bundles"
@@ -1280,6 +1268,21 @@ useEffect(() => {
                 onClick={()=>{ navigate("/bundles")}}
               >
                 Bundles
+              </a>
+
+              <a
+                href="/about"
+                className="
+                  text-[18px]
+                  font-bold
+                  text-gray-600
+                  hover:text-[#00e603]
+                  transition-colors
+                  duration-300
+                "
+                onClick={() => navigate("/about")}
+              >
+                About Us
               </a>
 
               <a
@@ -2028,6 +2031,20 @@ useEffect(() => {
                 onClick={()=>{ navigate("/bundles")}}
               >
                 Bundles
+              </a>
+
+              <a
+                href="/about"
+                className="
+                  text-lg
+                  font-semibold
+                  text-gray-600
+                  hover:text-[#00e603]
+                  transition-colors
+                "
+                onClick={()=> navigate("/about")}
+              >
+                About Us
               </a>
 
               <a
