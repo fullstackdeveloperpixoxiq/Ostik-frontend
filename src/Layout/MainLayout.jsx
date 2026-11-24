@@ -9,6 +9,7 @@ import LatestProducts from "../Components/Latest/LatestProduct";
 import WhyOstik from "../Components/WhyOstik/WhyOstik";
 import LimitedStock from "../Components/LimitedStock/LimitedStock";
 import VideoSection from "../Components/VideoSection/VideoSection";
+import AuraSpinStory from "../Components/AuraSpinStory/AuraSpinStory";
 
 
 const MainLayout = () => {
@@ -19,6 +20,7 @@ const MainLayout = () => {
       <main>
         <PromoCarousel/>
         <SuperBanner/>
+        <AuraSpinStory/>
         <Category/>
         <HotSelling/>
         <LatestProducts/>

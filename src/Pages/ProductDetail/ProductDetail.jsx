@@ -23,6 +23,7 @@ import axios from "axios";
 import { fetchWishlistIds, findCachedProduct } from "../../utils/apiCache";
 import { preloadImage } from "../../utils/image";
 import SmartImage from "../../Components/Common/SmartImage";
+import AuraSpinStory from "../../Components/AuraSpinStory/AuraSpinStory";
 
 const GALLERY_MAX_WIDTH = 640;
 
@@ -358,6 +359,13 @@ const ProductDetail = () => {
   // =========================================================
   // VARIANT CHANGE
   // =========================================================
+
+  // Ostik Aura Wireless gets the scroll story below the gallery.
+  const auraVariant =
+    variants.find((v) => String(v?.sku || "").toUpperCase() === "OST404") ||
+    null;
+  const showAuraStory =
+    !!auraVariant || /aura wireless/i.test(product?.name || "");
 
   const isInCart =
     !!selectedVariant &&
@@ -1274,6 +1282,13 @@ const previousReviewImage = () => {
             </div>
           </div>
         </section>
+
+        {showAuraStory && (
+          <AuraSpinStory
+            product={product}
+            variant={auraVariant || selectedVariant}
+          />
+        )}
 
         {/* =====================================================
             DESCRIPTION + SPECIFICATIONS

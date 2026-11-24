@@ -13,3 +13,34 @@ body,
     cursor: pointer;
   }
 }
+
+/* Aura Wireless scroll story (AuraSpinStory) */
+.aura-stage {
+  top: var(--aura-top, 0px);
+  height: calc(100vh - var(--aura-top, 0px));
+}
+@supports (height: 100svh) {
+  .aura-stage {
+    height: calc(100svh - var(--aura-top, 0px));
+  }
+}
+@keyframes aura-ping {
+  0% { transform: scale(1); opacity: 0.8; }
+  45%, 100% { transform: scale(2.3); opacity: 0; }
+}
+.aura-ping {
+  animation: aura-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes aura-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+.aura-nudge {
+  animation: aura-nudge 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-ping,
+  .aura-nudge {
+    animation: none;
+  }
+}
