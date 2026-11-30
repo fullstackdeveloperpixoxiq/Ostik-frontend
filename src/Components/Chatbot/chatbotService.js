@@ -1,4 +1,5 @@
 import axios from "axios";
+import { cachedGet } from "../../utils/apiCache";
 
 /*
   API + session helpers for the Ostik customer chatbot.
@@ -100,8 +101,8 @@ export const DEFAULT_CONFIG = Object.freeze({
   maxMessageLength: 1000,
 });
 
-export const fetchConfig = async ({ signal } = {}) => {
-  const response = await axios.get(`${API_URL}/config`, { timeout: 15000, signal });
+export const fetchConfig = async () => {
+  const response = await cachedGet("/api/chatbot/config");
   return { ...DEFAULT_CONFIG, ...(response.data?.config || {}) };
 };
 

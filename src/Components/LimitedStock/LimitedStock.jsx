@@ -2,15 +2,19 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Heart, ShoppingBag } from "lucide-react";
 import axios from "axios";
 import useCachedGet from "../../utils/useCachedGet";
+import usePageIdle from "../../utils/usePageIdle";
 import { fetchWishlistIds } from "../../utils/apiCache";
 import SmartImage from "../Common/SmartImage";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 const LimitedStock = () => {
+  const pageIdle = usePageIdle();
   // Prices and stock are always re-fetched; a previous response (if any)
   // is shown meanwhile so returning to the page is instant.
-  const { data, loading } = useCachedGet("/api/product/limited-stock");
+  const { data, loading } = useCachedGet("/api/product/limited-stock", {
+    enabled: pageIdle,
+  });
   const products = data?.products || [];
 
   // =====================================

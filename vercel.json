@@ -1,6 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/edge/(.*)",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "1" }]
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/edge/category",
+      "destination": "https://ostik-backend.onvoroa.com/api/category"
+    },
+    {
+      "source": "/edge/banner",
+      "destination": "https://ostik-backend.onvoroa.com/api/banner"
+    },
+    {
+      "source": "/edge/video-section",
+      "destination": "https://ostik-backend.onvoroa.com/api/video-section"
+    },
+    {
+      "source": "/edge/promo-carousel",
+      "destination": "https://ostik-backend.onvoroa.com/api/settings/promo-carousel"
+    },
+    {
+      "source": "/edge/chatbot-config",
+      "destination": "https://ostik-backend.onvoroa.com/api/chatbot/config"
+    },
     {
       "source": "/ostik-admin",
       "destination": "https://ostik-admin.vercel.app/ostik-admin/"
@@ -10,7 +40,7 @@
       "destination": "https://ostik-admin.vercel.app/ostik-admin/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|edge/).*)",
       "destination": "/index.html"
     }
   ]

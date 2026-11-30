@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { cachedGet } from "../../utils/apiCache";
+import usePageIdle from "../../utils/usePageIdle";
 
 // =========================================================
 // OSTIK AURA WIRELESS: PINNED SCROLL STORY
@@ -163,9 +164,10 @@ const findAura = (products = []) => {
 // page). Falls back to the hard-coded facts if it cannot be found.
 const useAuraProduct = (productProp, variantProp) => {
   const [found, setFound] = useState(null);
+  const pageIdle = usePageIdle();
 
   useEffect(() => {
-    if (productProp) return undefined;
+    if (productProp || !pageIdle) return undefined;
     let active = true;
 
     cachedGet("/api/product", { params: { search: "Aura" } })
@@ -177,7 +179,7 @@ const useAuraProduct = (productProp, variantProp) => {
     return () => {
       active = false;
     };
-  }, [productProp]);
+  }, [productProp, pageIdle]);
 
   const product = productProp || found?.product || null;
   const variant = productProp ? variantProp : found?.variant || null;

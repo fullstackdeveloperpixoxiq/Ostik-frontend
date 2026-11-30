@@ -26,6 +26,62 @@ const buildKey = (path, params, token) =>
 
 const toUrl = (path) => (path.startsWith("http") ? path : `${API_URL}${path}`);
 
+// Public, near-static endpoints that Vercel's CDN may serve (see the /edge/*
+// rewrites in vercel.json): they load even while the API host is slow or
+// waking up. Never list prices, stock, shipping fees or user data here.
+const EDGE_PATHS = {
+  "/api/category": "/edge/category",
+  "/api/banner": "/edge/banner",
+  "/api/video-section": "/edge/video-section",
+  "/api/settings/promo-carousel": "/edge/promo-carousel",
+  "/api/chatbot/config": "/edge/chatbot-config",
+};
+const EDGE_TIMEOUT = 10000;
+
+const isJson = (response) =>
+  response.data !== null && typeof response.data === "object";
+
+// One retry for GETs that never reached the app: network error, gateway error
+// or the host's HTML "starting" page. Real API errors are not retried.
+const isTransient = (error) =>
+  error.code === "NOT_JSON" ||
+  (error.code !== "ECONNABORTED" && !error.response) ||
+  [502, 503, 504].includes(error.response?.status);
+
+const getJson = async (url, config) => {
+  const response = await axios.get(url, config);
+  if (!isJson(response)) {
+    throw Object.assign(new Error("Unexpected non-JSON response"), {
+      code: "NOT_JSON",
+    });
+  }
+  return response;
+};
+
+const requestApi = async (path, config) => {
+  try {
+    return await getJson(toUrl(path), config);
+  } catch (error) {
+    if (!isTransient(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return getJson(toUrl(path), config);
+  }
+};
+
+const request = async (path, config) => {
+  const edgePath = import.meta.env.PROD && !config.params && EDGE_PATHS[path];
+
+  if (edgePath) {
+    try {
+      return await getJson(edgePath, { timeout: EDGE_TIMEOUT });
+    } catch {
+      // CDN route unavailable (e.g. another host): use the API directly.
+    }
+  }
+
+  return requestApi(path, config);
+};
+
 export const cachedGet = (path, { params, token, ttl = 0 } = {}) => {
   const key = buildKey(path, params, token);
   const now = Date.now();
@@ -39,12 +95,11 @@ export const cachedGet = (path, { params, token, ttl = 0 } = {}) => {
     return inflight.get(key);
   }
 
-  const request = axios
-    .get(toUrl(path), {
-      params,
-      timeout: DEFAULT_TIMEOUT,
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    })
+  const pending = request(path, {
+    params,
+    timeout: DEFAULT_TIMEOUT,
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  })
     .then((response) => {
       // Keep only what callers read, so cached entries stay small.
       const slim = { data: response.data, status: response.status };
@@ -55,8 +110,8 @@ export const cachedGet = (path, { params, token, ttl = 0 } = {}) => {
       inflight.delete(key);
     });
 
-  inflight.set(key, request);
-  return request;
+  inflight.set(key, pending);
+  return pending;
 };
 
 // Last known response (fresh or stale), or undefined.

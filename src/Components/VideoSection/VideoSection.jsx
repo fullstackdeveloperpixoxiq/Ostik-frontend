@@ -1,10 +1,13 @@
 import { ArrowUpRight, Play } from "lucide-react";
 import useCachedGet from "../../utils/useCachedGet";
+import usePageIdle from "../../utils/usePageIdle";
 import { STATIC_TTL } from "../../utils/apiCache";
 
 const VideoSection = () => {
+  const pageIdle = usePageIdle();
   const { data, loading } = useCachedGet("/api/video-section", {
     ttl: STATIC_TTL,
+    enabled: pageIdle,
   });
   const videoSection = data?.success ? data.data : null;
 
