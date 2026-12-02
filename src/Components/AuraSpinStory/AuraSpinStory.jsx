@@ -41,8 +41,59 @@ const OPEN_POSTER = "/videos/aura/aura-open-poster.jpg";
 // Studio colours sampled from the edges of each video, used behind the
 // frame so the stage never shows black around it.
 const STAGE_BG = "#329132"; // aura-spin.mp4 edge green
-const STAGE_DIM = "#0e3a10"; // darker shade of it, behind copy
-const OPEN_BG = "#20bc2d"; // aura-open.mp4 edge green
+
+// Spin stage on the white page. The video's green studio backdrop is keyed
+// out with an SVG colour matrix (see SpinKeyFilter): alpha drops where green
+// beats red and blue, and green spill on the case is pulled back to neutral.
+// What shows through is the white stage and a soft studio light behind
+// the case (StudioAura); the dark table in the video stays.
+const SPIN_STAGE = "#ffffff";
+const SPIN_DIM = "#ffffff"; // softens the burst behind copy
+// clip-path trims the frame edges, where the studio backdrop is not green.
+const VIDEO_KEY = { filter: "url(#aura-key)", clipPath: "inset(1% 10% 1% 13%)" };
+// Same key for the "Open the case" video, on a white dialog.
+const OPEN_KEY = { filter: "url(#aura-key-open)", clipPath: "inset(1% 4% 1% 1%)" };
+
+const SpinKeyFilter = ({ id = "aura-key" }) => (
+  <svg width="0" height="0" className="absolute" aria-hidden="true">
+    <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+      <feColorMatrix
+        type="matrix"
+        values="1 0 0 0 0  0.5 0 0.5 0 0  0 0 1 0 0  4.15 -8.3 4.15 0 2.5"
+      />
+    </filter>
+  </svg>
+);
+
+// Premium studio light behind the case: a soft brand-green halo, a slow
+// turning sheen, a light rim and a floor glow. Blurred layers only, so it
+// reads as light, not graphics. Positions are % of the video frame.
+const StudioAura = () => (
+  <div className="absolute inset-0" aria-hidden="true">
+    {/* Wide neutral studio wash */}
+    <div
+      className="absolute left-1/2 top-[52%] aspect-square w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+      style={{ background: "radial-gradient(circle, rgba(17,24,39,0.07) 0%, rgba(17,24,39,0.03) 40%, transparent 70%)" }}
+    />
+    {/* Brand halo */}
+    <div
+      className="absolute left-1/2 top-[50%] aspect-square w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+      style={{ background: "radial-gradient(circle, rgba(0,255,3,0.55) 0%, rgba(0,200,40,0.28) 38%, rgba(0,120,30,0.08) 62%, transparent 72%)" }}
+    />
+    {/* Turning sheen */}
+    <div className="aura-sheen absolute left-1/2 top-[50%] aspect-square w-[64%] rounded-full opacity-70 blur-2xl" style={{ background: "conic-gradient(from 0deg, rgba(0,255,3,0) 0deg, rgba(0,255,3,0.55) 70deg, rgba(255,255,255,0) 140deg, rgba(16,185,129,0.45) 220deg, rgba(0,255,3,0) 300deg)" }} />
+    {/* Dark core, so the white case edges read */}
+    <div
+      className="absolute left-1/2 top-[52%] h-[58%] w-[40%] -translate-x-1/2 -translate-y-1/2 rounded-[45%] blur-2xl"
+      style={{ background: "radial-gradient(ellipse, rgba(6,40,12,0.55) 0%, rgba(6,40,12,0.25) 50%, transparent 75%)" }}
+    />
+    {/* Floor glow under the table */}
+    <div
+      className="absolute left-1/2 top-[90%] h-[14%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] blur-2xl"
+      style={{ background: "radial-gradient(ellipse, rgba(0,255,3,0.35) 0%, rgba(0,255,3,0.1) 50%, transparent 75%)" }}
+    />
+  </div>
+);
 
 // Soft edges: gradient strips in the background green laid over the frame's
 // four edges, so it melts into the stage. (CSS masks on <video> are ignored
@@ -309,15 +360,16 @@ const btnBase =
   "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:px-5 max-md:[@media(max-height:640px)]:h-10";
 const btnPrimary = `${btnBase} bg-black text-white ring-1 ring-white/25 hover:bg-[#00ff03] hover:text-black hover:ring-[#00ff03]`;
 const btnOutline = `${btnBase} border-2 border-white bg-transparent text-white hover:border-[#00ff03] hover:bg-[#00ff03] hover:text-black`;
+const btnOutlineLight = `${btnBase} border-2 border-gray-900 bg-white text-gray-900 hover:border-[#00ff03] hover:bg-[#00ff03] hover:text-black`;
 
 const Chip = ({ children }) => (
-  <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-black shadow-sm">
+  <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-black shadow-sm ring-1 ring-black/10">
     <span className="h-1.5 w-1.5 rounded-full bg-[#00ff03]" aria-hidden="true" />
     {children}
   </span>
 );
 
-const CartButtons = ({ cart, compact = false, order = "buy-first" }) => {
+const CartButtons = ({ cart, compact = false, order = "buy-first", light = false }) => {
   const buy = (
     <button
       key="buy"
@@ -335,7 +387,7 @@ const CartButtons = ({ cart, compact = false, order = "buy-first" }) => {
       type="button"
       onClick={cart.addToCart}
       disabled={cart.busy}
-      className={`${btnOutline} ${compact ? "flex-1" : ""}`}
+      className={`${light ? btnOutlineLight : btnOutline} ${compact ? "flex-1" : ""}`}
     >
       {cart.inCart ? (
         <>
@@ -355,9 +407,9 @@ const CartButtons = ({ cart, compact = false, order = "buy-first" }) => {
   );
 };
 
-const StockLine = ({ inStock, stock }) =>
+const StockLine = ({ inStock, stock, light = false }) =>
   inStock ? (
-    <p className="flex items-center gap-1.5 text-xs font-semibold text-[#00ff03] sm:text-sm">
+    <p className={`flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${light ? "text-[#00a800]" : "text-[#00ff03]"}`}>
       <Check className="h-4 w-4" aria-hidden="true" />
       {stock !== null && stock > 0 && stock <= 5 ? `Only ${stock} left` : "In Stock"}
     </p>
@@ -365,14 +417,14 @@ const StockLine = ({ inStock, stock }) =>
     <p className="text-xs font-semibold text-red-400 sm:text-sm">Out of Stock</p>
   );
 
-const Badges = ({ className = "" }) => (
+const Badges = ({ className = "", light = false }) => (
   <ul className={`grid grid-cols-3 gap-2 sm:gap-4 ${className}`}>
     {BADGES.map(({ Icon, title, text }) => (
       <li key={title} className="flex items-start gap-2">
-        <Icon className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#00ff03] sm:h-5 sm:w-5" aria-hidden="true" />
+        <Icon className={`mt-0.5 h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5 ${light ? "text-[#00a800]" : "text-[#00ff03]"}`} aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-white sm:text-xs">{title}</p>
-          <p className="mt-0.5 hidden text-[11px] text-white/60 sm:block">{text}</p>
+          <p className={`text-[11px] font-bold sm:text-xs ${light ? "text-gray-900" : "text-white"}`}>{title}</p>
+          <p className={`mt-0.5 hidden text-[11px] sm:block ${light ? "text-gray-500" : "text-white/60"}`}>{text}</p>
         </div>
       </li>
     ))}
@@ -425,19 +477,19 @@ const SpecList = ({ rowRefs, activeRow, setActiveRow, compact = false }) => (
   </ol>
 );
 
-const BuyCard = ({ data, cart, priceRef, initialPrice, compact = false }) => (
-  <div className={`rounded-2xl border border-white/15 bg-white/10 text-white shadow-2xl backdrop-blur-xl ${compact ? "p-4" : "p-5 sm:p-6"}`}>
+const BuyCard = ({ data, cart, priceRef, initialPrice, compact = false, light = false }) => (
+  <div className={`rounded-2xl border shadow-2xl backdrop-blur-xl ${light ? "border-gray-200 bg-white/90 text-gray-900" : "border-white/15 bg-white/10 text-white"} ${compact ? "p-4" : "p-5 sm:p-6"}`}>
     <h3 className="text-xl font-bold tracking-tight sm:text-2xl">Aura Wireless</h3>
-    <p className="mt-1 text-xs font-medium text-white/60 sm:text-sm">{SKU} · White</p>
+    <p className={`mt-1 text-xs font-medium sm:text-sm ${light ? "text-gray-500" : "text-white/60"}`}>{SKU} · White</p>
     <p className={`font-bold tabular-nums ${compact ? "mt-2 text-2xl" : "mt-4 text-3xl sm:text-4xl"}`}>
       <span ref={priceRef}>{formatPrice(initialPrice ?? data.price)}</span>
     </p>
-    <p className="mt-1 text-[11px] text-white/60 sm:text-xs">Inclusive of all taxes</p>
+    <p className={`mt-1 text-[11px] sm:text-xs ${light ? "text-gray-500" : "text-white/60"}`}>Inclusive of all taxes</p>
     <div className={compact ? "mt-1.5" : "mt-3"}>
-      <StockLine inStock={data.inStock} stock={data.stock} />
+      <StockLine inStock={data.inStock} stock={data.stock} light={light} />
     </div>
     <div className={compact ? "mt-3" : "mt-5"}>
-      <CartButtons cart={cart} compact order="add-first" />
+      <CartButtons cart={cart} compact order="add-first" light={light} />
     </div>
   </div>
 );
@@ -537,9 +589,9 @@ const OpenCaseDialog = ({ open, origin, reduced, onClose, data, cart, returnFocu
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className={`fixed inset-0 z-[200] flex flex-col justify-center overflow-y-auto overflow-x-hidden text-white md:justify-start ${FONT}`}
+      className={`fixed inset-0 z-[200] flex flex-col justify-center overflow-y-auto overflow-x-hidden text-gray-900 md:justify-start ${FONT}`}
       style={{
-        backgroundColor: OPEN_BG,
+        backgroundColor: SPIN_STAGE,
         clipPath: revealed ? `circle(150vmax at ${at})` : `circle(0px at ${at})`,
         transition: reduced ? "none" : "clip-path 550ms cubic-bezier(0.65, 0, 0.35, 1)",
       }}
@@ -549,7 +601,7 @@ const OpenCaseDialog = ({ open, origin, reduced, onClose, data, cart, returnFocu
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-[#00ff03] hover:text-black sm:right-6 sm:top-6"
+        className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white ring-1 ring-black/10 backdrop-blur transition hover:bg-[#00ff03] hover:text-black sm:right-6 sm:top-6"
       >
         <X className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -564,6 +616,8 @@ const OpenCaseDialog = ({ open, origin, reduced, onClose, data, cart, returnFocu
         <span
           className="pointer-events-none relative block aspect-video w-[150%] max-w-none shrink-0 md:w-[min(70vw,calc(66vh*16/9))]"
         >
+        <SpinKeyFilter id="aura-key-open" />
+        <StudioAura />
         <video
           ref={videoRef}
           src={OPEN_SRC}
@@ -578,9 +632,10 @@ const OpenCaseDialog = ({ open, origin, reduced, onClose, data, cart, returnFocu
             setPlaying(false);
             setEnded(true);
           }}
-          className="block h-full w-full"
+          className="relative block h-full w-full"
+          style={OPEN_KEY}
         />
-        <EdgeFade color={OPEN_BG} />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%]" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, #ffffff 85%)" }} />
         </span>
         {reduced && !playing && !ended && (
           <button
@@ -594,7 +649,7 @@ const OpenCaseDialog = ({ open, origin, reduced, onClose, data, cart, returnFocu
       </div>
 
       <div
-        className="relative z-10 px-4 pb-6 pt-4 [text-shadow:0_2px_12px_rgba(0,0,0,0.3)] sm:px-8 md:absolute md:bottom-0 md:left-0 md:max-w-md md:px-12 md:pb-12"
+        className="relative z-10 px-4 pb-6 pt-4 sm:px-8 md:absolute md:bottom-0 md:left-0 md:max-w-md md:px-12 md:pb-12"
         style={{
           opacity: showCaption ? 1 : 0,
           transform: showCaption ? "none" : "translateY(16px)",
@@ -606,7 +661,7 @@ const OpenCaseDialog = ({ open, origin, reduced, onClose, data, cart, returnFocu
         <h2 id="aura-open-title" className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">
           Open. Pair. Play.
         </h2>
-        <p className="mt-2 text-sm text-white/75 sm:text-base">
+        <p className="mt-2 text-sm text-gray-600 sm:text-base">
           Pick-Up Auto Connect: open the case and they&apos;re ready.
         </p>
         <p className="mt-3 text-2xl font-bold tabular-nums">{formatPrice(data.price)}</p>
@@ -614,10 +669,10 @@ const OpenCaseDialog = ({ open, origin, reduced, onClose, data, cart, returnFocu
           <button type="button" onClick={cart.buyNow} disabled={cart.busy} className={btnPrimary}>
             Buy Now
           </button>
-          <button type="button" onClick={replay} className={btnOutline}>
+          <button type="button" onClick={replay} className={btnOutlineLight}>
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Replay
           </button>
-          <button type="button" onClick={onClose} className={btnOutline}>
+          <button type="button" onClick={onClose} className={btnOutlineLight}>
             Close
           </button>
         </div>
@@ -1087,14 +1142,20 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
       id="aura-spin"
       aria-label="Ostik Aura Wireless 360 degree view"
       className={`relative w-full ${FONT}`}
-      style={{ backgroundColor: STAGE_BG }}
+      style={{ backgroundColor: SPIN_STAGE }}
     >
       <div ref={wrapperRef} className="relative h-[480vh] md:h-[560vh]" style={{ "--aura-top": "0px" }}>
         <div
           ref={stageRef}
-          className="aura-stage sticky w-full overflow-hidden text-white"
-          style={{ backgroundColor: STAGE_BG }}
+          className="aura-stage sticky w-full overflow-hidden text-gray-900"
+          style={{ backgroundColor: SPIN_STAGE }}
         >
+          <SpinKeyFilter />
+          {/* Studio light behind the case */}
+          <div className="pointer-events-none absolute" style={boxStyle} aria-hidden="true">
+            <StudioAura />
+          </div>
+
           {/* Video */}
           <div className="pointer-events-none absolute" style={boxStyle} aria-hidden="true">
             <video
@@ -1107,12 +1168,14 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
               aria-hidden="true"
               tabIndex={-1}
               className="h-full w-full object-cover"
+              style={VIDEO_KEY}
             />
-            <EdgeFade color={STAGE_BG} />
+            {/* Melt the table front edge into the white page */}
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[12%]" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, #ffffff 85%)" }} />
           </div>
 
           {/* Dim behind intro copy and the price card */}
-          <div ref={dimRef} className="pointer-events-none absolute inset-0" style={{ backgroundColor: STAGE_DIM, opacity: 0.5 }} aria-hidden="true" />
+          <div ref={dimRef} className="pointer-events-none absolute inset-0" style={{ backgroundColor: SPIN_DIM, opacity: 0.5 }} aria-hidden="true" />
 
           {/* L1 intro */}
           <div ref={pxIntroRef} data-depth="14" className={pxClass}>
@@ -1123,19 +1186,19 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
             >
               <div ref={introContentRef} className="pointer-events-auto flex flex-col items-center">
                 <Chip>New · Aura Wireless</Chip>
-                <h1 className="mt-3 max-w-4xl text-[2rem] font-bold leading-[1.05] tracking-tight [text-shadow:0_4px_30px_rgba(0,0,0,0.45)] min-[400px]:text-[2.25rem] max-md:[@media(max-height:640px)]:mt-2 max-md:[@media(max-height:640px)]:text-[1.6rem] md:mt-4 md:text-6xl lg:text-7xl">
+                <h1 className="mt-3 max-w-4xl text-[2rem] font-bold leading-[1.05] tracking-tight min-[400px]:text-[2.25rem] max-md:[@media(max-height:640px)]:mt-2 max-md:[@media(max-height:640px)]:text-[1.6rem] md:mt-4 md:text-6xl lg:text-7xl">
                   Truly wireless. Truly yours.
                 </h1>
-                <p className="mt-2 max-w-xl text-sm text-white/85 max-md:[@media(max-height:640px)]:mt-1 max-md:[@media(max-height:640px)]:text-xs [text-shadow:0_2px_16px_rgba(0,0,0,0.5)] md:mt-4 md:text-lg">
+                <p className="mt-2 max-w-xl text-sm text-gray-600 max-md:[@media(max-height:640px)]:mt-1 max-md:[@media(max-height:640px)]:text-xs md:mt-4 md:text-lg">
                   Compact TWS earbuds with clear sound and a comfortable fit.
                 </p>
                 <div className="mt-5 md:mt-7 max-md:[@media(max-height:640px)]:mt-3">
-                  <CartButtons cart={cart} />
+                  <CartButtons cart={cart} light />
                 </div>
               </div>
-              <div className="absolute bottom-5 flex flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70 md:bottom-8 max-md:[@media(max-height:700px)]:hidden">
+              <div className="absolute bottom-5 flex flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 md:bottom-8 max-md:[@media(max-height:700px)]:hidden">
                 Scroll to explore
-                <ChevronDown className="aura-nudge h-5 w-5 text-[#00ff03]" aria-hidden="true" />
+                <ChevronDown className="aura-nudge h-5 w-5 text-[#00a800]" aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -1150,7 +1213,7 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
               <div>
                 <Chip>Designed for every day</Chip>
                 <h2 className="mt-3 text-[1.75rem] font-bold leading-tight tracking-tight md:text-5xl">Small case. Big sound.</h2>
-                <p className="mt-2 text-sm text-white/80 md:mt-3 md:text-lg">
+                <p className="mt-2 text-sm text-gray-600 md:mt-3 md:text-lg">
                   ABS + polycarbonate shell, white finish, pocket-sized.
                 </p>
               </div>
@@ -1163,7 +1226,7 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
               <div>
                 <Chip>Extra Bass</Chip>
                 <h2 className="mt-3 text-[1.75rem] font-bold leading-tight tracking-tight md:text-5xl">Feel every beat.</h2>
-                <p className="mt-2 text-sm text-white/80 md:mt-3 md:text-lg">
+                <p className="mt-2 text-sm text-gray-600 md:mt-3 md:text-lg">
                   High quality sound with deep, punchy bass for music and workouts.
                 </p>
               </div>
@@ -1176,8 +1239,8 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
             className="pointer-events-none absolute inset-x-0 top-[4%] px-4 text-center will-change-transform"
             style={belowCase}
           >
-            <h2 className="text-[1.75rem] font-bold leading-tight tracking-tight [text-shadow:0_4px_24px_rgba(0,0,0,0.45)] md:text-5xl">Everything you need.</h2>
-            <p className="mt-1 text-sm text-white/80 md:mt-2 md:text-base max-md:[@media(max-height:640px)]:hidden">Six features, built into one pocket-sized case.</p>
+            <h2 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-5xl">Everything you need.</h2>
+            <p className="mt-1 text-sm text-gray-600 md:mt-2 md:text-base max-md:[@media(max-height:640px)]:hidden">Six features, built into one pocket-sized case.</p>
           </div>
           <div className="pointer-events-none absolute" style={boxStyle}>
             {HOTSPOTS.map((hs, i) => {
@@ -1246,11 +1309,11 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
             className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-3 px-4 pb-24 pt-6 md:flex-row md:items-center md:justify-between md:gap-8 md:px-[5%] md:pb-20"
           >
             <div ref={l4CardRef} className="pointer-events-auto w-full will-change-transform md:max-w-[380px]">
-              <BuyCard data={data} cart={cart} priceRef={priceRef} initialPrice={0} compact={isMobile} />
+              <BuyCard data={data} cart={cart} priceRef={priceRef} initialPrice={0} compact={isMobile} light />
             </div>
             <div ref={l4SpecsRef} className={`pointer-events-auto w-full md:max-w-[440px] ${shortStage ? "hidden" : ""}`}>
               <SpecList rowRefs={rowRefs} activeRow={activeRow} setActiveRow={setActiveRow} compact={isMobile} />
-              <Badges className="mt-4 [@media(max-height:700px)]:hidden" />
+              <Badges light className="mt-4 [@media(max-height:700px)]:hidden" />
             </div>
           </div>
 
@@ -1266,7 +1329,7 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
           />
 
           {/* Progress */}
-          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/20" aria-hidden="true">
+          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gray-200" aria-hidden="true">
             <div
               ref={progressRef}
               className="h-full origin-left bg-[#00ff03]"

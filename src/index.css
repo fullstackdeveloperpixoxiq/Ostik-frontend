@@ -44,3 +44,15 @@ body,
     animation: none;
   }
 }
+
+/* Aura spin: slow turning sheen behind the case */
+@keyframes aura-sheen-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.aura-sheen {
+  transform: translate(-50%, -50%);
+  animation: aura-sheen-spin 18s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-sheen { animation: none; }
+}
