@@ -274,7 +274,18 @@ const LimitedStock = () => {
           return (
             <div
               key={product._id}
-              className="group relative overflow-hidden rounded-3xl border border-gray-100 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+              role="link"
+              tabIndex={0}
+              aria-label={`View ${product.name}`}
+              onClick={() => navigate(`/product/${product._id}`)}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  navigate(`/product/${product._id}`);
+                }
+              }}
+              className="group relative cursor-pointer overflow-hidden rounded-3xl border border-gray-100 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00ff03]"
             >
 
               {/* =====================================
@@ -303,7 +314,10 @@ const LimitedStock = () => {
 
                 <button
                   type="button"
-                  onClick={() => handleWishlist(product)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleWishlist(product);
+                  }}
                   disabled={wishlistIsLoading}
                   className={`absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full shadow-sm transition-all sm:right-4 sm:top-4 sm:h-9 sm:w-9 ${
                     productInWishlist
@@ -385,9 +399,10 @@ const LimitedStock = () => {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    navigate(`/product/${product._id}`)
-                  }
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/product/${product._id}`);
+                  }}
                   className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-gray-900 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-red-500 sm:mt-5 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm"
                 >
                   <ShoppingBag size={16} />
