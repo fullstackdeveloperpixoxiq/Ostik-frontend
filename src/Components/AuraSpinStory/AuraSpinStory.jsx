@@ -1163,6 +1163,10 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
             <StudioAura />
           </div>
 
+          {/* Fade the glow out at the top edge, so the stage melts into the
+              section above instead of starting on a hard line. */}
+          <div className="pointer-events-none absolute inset-x-0 -top-[2px] h-[22%] md:h-[18%]" style={{ background: "linear-gradient(to bottom, #ffffff 0%, rgba(255,255,255,0.85) 30%, rgba(255,255,255,0) 100%)" }} aria-hidden="true" />
+
           {/* Video */}
           <div className="pointer-events-none absolute" style={boxStyle} aria-hidden="true">
             <video
