@@ -130,12 +130,14 @@ const Footer = () => {
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-14 lg:px-10">
 
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Phones/tablets: brand full width, Information + Customer Service
+            side by side, Contact centred under them (pyramid). Desktop: 4 columns. */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
 
 
           {/* ================= BRAND ================= */}
 
-          <div className="lg:pr-8">
+          <div className="col-span-2 lg:col-span-1 lg:pr-8">
 
             {/* OSTIK Logo */}
 
@@ -324,7 +326,7 @@ const Footer = () => {
 
           {/* ================= CONTACT ================= */}
 
-          <div>
+          <div className="col-span-2 flex flex-col items-center lg:col-span-1 lg:items-start">
 
             <h3 className="mb-5 text-base font-bold text-[#171a1a]">
               Contact Us
