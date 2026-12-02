@@ -130,14 +130,15 @@ const Footer = () => {
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-14 lg:px-10">
 
-        {/* Phones/tablets: brand full width, Information + Customer Service
-            side by side, Contact centred under them (pyramid). Desktop: 4 columns. */}
+        {/* Phones/tablets: everything centred. Brand full width, Information +
+            Customer Service side by side, Contact under them, thin dividers
+            between rows. Desktop: 4 left-aligned columns. */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
 
 
           {/* ================= BRAND ================= */}
 
-          <div className="col-span-2 lg:col-span-1 lg:pr-8">
+          <div className="col-span-2 flex flex-col items-center border-b border-gray-200 pb-8 text-center lg:col-span-1 lg:items-start lg:border-0 lg:pb-0 lg:pr-8 lg:text-left">
 
             {/* OSTIK Logo */}
 
@@ -154,7 +155,7 @@ const Footer = () => {
 
             {/* Description */}
 
-            <p className="max-w-sm text-sm leading-7 text-gray-500">
+            <p className="max-w-xs text-sm leading-7 text-gray-500 sm:max-w-sm">
 
               Smart technology and reliable accessories designed
               to make your everyday digital experience better.
@@ -164,7 +165,7 @@ const Footer = () => {
 
             {/* Social media */}
 
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex items-center justify-center gap-3 lg:justify-start">
 
 
               {/* Facebook */}
@@ -220,7 +221,7 @@ const Footer = () => {
 
           {/* ================= INFORMATION ================= */}
 
-          <div>
+          <div className="text-center lg:text-left">
 
             <h3 className="mb-5 text-base font-bold text-[#171a1a]">
               Information
@@ -228,6 +229,24 @@ const Footer = () => {
 
 
             <ul className="space-y-3 text-sm text-gray-500">
+
+              <li>
+                <a
+                  href="/offers"
+                  className="transition hover:text-[#00ff03]"
+                >
+                  Offers
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="/products"
+                  className="transition hover:text-[#00ff03]"
+                >
+                  Products
+                </a>
+              </li>
 
               <li>
                 <a
@@ -247,24 +266,6 @@ const Footer = () => {
                 </a>
               </li>
 
-              <li>
-                <a
-                  href="/products"
-                  className="transition hover:text-[#00ff03]"
-                >
-                  Products
-                </a>
-              </li>
-
-              <li>
-                <a
-                  href="/offers"
-                  className="transition hover:text-[#00ff03]"
-                >
-                  Offers
-                </a>
-              </li>
-
             </ul>
 
           </div>
@@ -273,7 +274,7 @@ const Footer = () => {
 
           {/* ================= CUSTOMER SERVICE ================= */}
 
-          <div>
+          <div className="text-center lg:text-left">
 
             <h3 className="mb-5 text-base font-bold text-[#171a1a]">
               Customer Service
@@ -326,14 +327,14 @@ const Footer = () => {
 
           {/* ================= CONTACT ================= */}
 
-          <div className="col-span-2 flex flex-col items-center lg:col-span-1 lg:items-start">
+          <div className="col-span-2 flex flex-col items-center border-t border-gray-200 pt-8 text-center lg:col-span-1 lg:items-start lg:border-0 lg:pt-0 lg:text-left">
 
             <h3 className="mb-5 text-base font-bold text-[#171a1a]">
               Contact Us
             </h3>
 
 
-            <div className="space-y-4 text-sm text-gray-500">
+            <div className="flex flex-col items-start gap-4 text-left text-sm text-gray-500">
 
 
               {/* Address */}
@@ -405,12 +406,12 @@ const Footer = () => {
 
         <div className="mt-12 border-t border-gray-200 pt-6">
 
-          <div className="flex flex-col gap-5 text-sm text-gray-500 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col items-center gap-5 text-center text-sm text-gray-500 md:flex-row md:justify-between md:text-left">
 
 
             {/* Policies */}
 
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 md:justify-start">
 
               <a
                 href="/privacy-policy"
