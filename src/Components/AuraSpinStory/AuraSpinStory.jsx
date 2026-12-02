@@ -38,10 +38,6 @@ const SPIN_POSTER = "/videos/aura/aura-spin-poster.jpg";
 const OPEN_SRC = "/videos/aura/aura-open.mp4";
 const OPEN_POSTER = "/videos/aura/aura-open-poster.jpg";
 
-// Studio colours sampled from the edges of each video, used behind the
-// frame so the stage never shows black around it.
-const STAGE_BG = "#329132"; // aura-spin.mp4 edge green
-
 // Spin stage on the white page. The video's green studio backdrop is keyed
 // out with an SVG colour matrix (see SpinKeyFilter): alpha drops where green
 // beats red and blue, and green spill on the case is pulled back to neutral.
@@ -55,6 +51,9 @@ const SPIN_DIM = "#ffffff"; // softens the burst behind copy
 // The mask melts the table front edge into the white page.
 const VIDEO_KEY = { filter: "url(#aura-key)", clipPath: "inset(1% 10% 1% 13%)", maskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)", WebkitMaskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)" };
 // Same key for the "Open the case" video, on a white dialog.
+// Same key for the poster in the static layout (phones before the video is
+// ready, and reduced motion).
+const STATIC_KEY = { filter: "url(#aura-key-static)", clipPath: "inset(1% 10% 1% 13%)", maskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)", WebkitMaskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)" };
 const OPEN_KEY = { filter: "url(#aura-key-open)", clipPath: "inset(1% 4% 1% 1%)", maskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)", WebkitMaskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)" };
 
 const SpinKeyFilter = ({ id = "aura-key" }) => (
@@ -103,26 +102,6 @@ const StudioAura = () => (
   </div>
 );
 
-// Soft edges: gradient strips in the background green laid over the frame's
-// four edges, so it melts into the stage. (CSS masks on <video> are ignored
-// by some browsers, so overlays are used instead.) The case stays clear: it
-// sits inside ~28-72% across and ~21-88% down the frame.
-const EdgeFade = ({ color }) => {
-  const strip = (dir, size, place) => (
-    <span
-      className="pointer-events-none absolute"
-      style={{ ...place, [dir === "top" || dir === "bottom" ? "height" : "width"]: size, background: `linear-gradient(to ${dir}, transparent 0%, ${color}40 40%, ${color}b3 70%, ${color} 92%)` }}
-    />
-  );
-  return (
-    <span className="pointer-events-none absolute inset-0" aria-hidden="true">
-      {strip("top", "12%", { left: 0, right: 0, top: "-1px" })}
-      {strip("bottom", "20%", { left: 0, right: 0, bottom: "-1px" })}
-      {strip("left", "16%", { top: 0, bottom: 0, left: "-1px" })}
-      {strip("right", "16%", { top: 0, bottom: 0, right: "-1px" })}
-    </span>
-  );
-};
 
 const FALLBACK = {
   price: 1900,
@@ -741,8 +720,8 @@ const StaticStory = ({ data, cart, reduced }) => {
     <section
       id="aura-spin"
       aria-label="Ostik Aura Wireless 360 degree view"
-      className={`w-full overflow-hidden text-white ${FONT}`}
-      style={{ backgroundColor: STAGE_BG }}
+      className={`w-full overflow-hidden text-gray-900 ${FONT}`}
+      style={{ backgroundColor: SPIN_STAGE }}
     >
       <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-8 sm:py-20 lg:px-12">
         <div className="text-center">
@@ -750,36 +729,38 @@ const StaticStory = ({ data, cart, reduced }) => {
           <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">
             Truly wireless. Truly yours.
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-white/75 sm:text-lg">
+          <p className="mx-auto mt-4 max-w-xl text-base text-gray-600 sm:text-lg">
             Compact TWS earbuds with clear sound and a comfortable fit.
           </p>
           <div className="mt-6">
-            <CartButtons cart={cart} />
+            <CartButtons cart={cart} light />
           </div>
         </div>
 
         <div className="relative mx-auto mt-10 w-full max-w-3xl">
+        <SpinKeyFilter id="aura-key-static" />
+        <StudioAura />
         <img
           src={SPIN_POSTER}
           alt="Ostik Aura Wireless charging case in white"
           width="1280"
           height="720"
           loading="lazy"
-          className="block w-full"
+          className="relative block w-full"
+          style={STATIC_KEY}
         />
-        <EdgeFade color={STAGE_BG} />
         </div>
 
         <div className="mt-10 grid gap-8 md:grid-cols-2">
           <div>
             <Chip>Designed for every day</Chip>
             <h2 className="mt-3 text-3xl font-bold tracking-tight">Small case. Big sound.</h2>
-            <p className="mt-2 text-white/75">ABS + polycarbonate shell, white finish, pocket-sized.</p>
+            <p className="mt-2 text-gray-600">ABS + polycarbonate shell, white finish, pocket-sized.</p>
           </div>
           <div>
             <Chip>Extra Bass</Chip>
             <h2 className="mt-3 text-3xl font-bold tracking-tight">Feel every beat.</h2>
-            <p className="mt-2 text-white/75">
+            <p className="mt-2 text-gray-600">
               High quality sound with deep, punchy bass for music and workouts.
             </p>
           </div>
@@ -788,23 +769,23 @@ const StaticStory = ({ data, cart, reduced }) => {
         <h2 className="mt-14 text-3xl font-bold tracking-tight">Everything you need.</h2>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {HOTSPOTS.map((h) => (
-            <li key={h.name} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
+            <li key={h.name} className="flex items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
               <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#00ff03] text-black">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <span>
                 <span className="block text-sm font-bold">{h.name}</span>
-                <span className="block text-sm text-white/65">{h.value}</span>
+                <span className="block text-sm text-gray-500">{h.value}</span>
               </span>
             </li>
           ))}
         </ul>
 
         <div className="mt-14 grid items-start gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <BuyCard data={data} cart={cart} />
+          <BuyCard data={data} cart={cart} light />
           <div>
             <SpecList activeRow={activeRow} setActiveRow={setActiveRow} />
-            <Badges className="mt-5" />
+            <Badges light className="mt-5" />
           </div>
         </div>
 
