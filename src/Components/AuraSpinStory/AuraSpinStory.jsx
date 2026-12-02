@@ -48,12 +48,14 @@ const STAGE_BG = "#329132"; // aura-spin.mp4 edge green
 // What shows through is the white stage and a soft studio light behind
 // the case (StudioAura); the dark table in the video stays.
 const SPIN_STAGE = "#ffffff";
+// Phones: frame fraction where the table's front edge ends; copy starts here.
+const MOBILE_STACK_END = 0.97;
 const SPIN_DIM = "#ffffff"; // softens the burst behind copy
 // clip-path trims the frame edges, where the studio backdrop is not green.
 // The mask melts the table front edge into the white page.
-const VIDEO_KEY = { filter: "url(#aura-key)", clipPath: "inset(1% 10% 1% 13%)", maskImage: "linear-gradient(to bottom, #000 80%, transparent 97%)", WebkitMaskImage: "linear-gradient(to bottom, #000 80%, transparent 97%)" };
+const VIDEO_KEY = { filter: "url(#aura-key)", clipPath: "inset(1% 10% 1% 13%)", maskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)", WebkitMaskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)" };
 // Same key for the "Open the case" video, on a white dialog.
-const OPEN_KEY = { filter: "url(#aura-key-open)", clipPath: "inset(1% 4% 1% 1%)", maskImage: "linear-gradient(to bottom, #000 80%, transparent 97%)", WebkitMaskImage: "linear-gradient(to bottom, #000 80%, transparent 97%)" };
+const OPEN_KEY = { filter: "url(#aura-key-open)", clipPath: "inset(1% 4% 1% 1%)", maskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)", WebkitMaskImage: "linear-gradient(to bottom, #000 90%, transparent 99%)" };
 
 const SpinKeyFilter = ({ id = "aura-key" }) => (
   <svg width="0" height="0" className="absolute" aria-hidden="true">
@@ -896,21 +898,21 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
         left = (W - w) / 2;
         top = H * 0.56 - 0.54 * h;
       } else {
-        // Phones: case on top, copy directly below it (see `belowCase`).
-        // The case gets whatever height the tallest copy block (the intro)
-        // leaves free, up to ~65% of the screen width; leftover space is
-        // split above and below so the stack sits centred-high.
-        // In frame units the case starts 21.5% down and the copy starts at
-        // 90% (under the pedestal), so the stack is 0.685h + copy tall.
+        // Phones: case and its table on top, copy directly below (see
+        // `belowCase`). In frame units the case starts 21.5% down and the
+        // table ends at MOBILE_STACK_END, so case + table is 0.755h tall.
+        // The case is ~60% of the screen wide at most, and the whole stack
+        // (case + table + tallest copy) is centred in the free height.
         const copyH = introContentRef.current?.offsetHeight || 230;
-        const pad = H < 700 ? 20 : 72; // room for "Scroll to explore"
-        const gap = 12;
-        const hFit = (H - copyH - pad - gap) / 0.685;
-        h = Math.max(110, Math.min((W * 1.65 * 9) / 16, hFit));
+        const pad = H < 700 ? 20 : 64; // room for "Scroll to explore"
+        const gap = 16;
+        const span = MOBILE_STACK_END - 0.215;
+        const hFit = (H - copyH - pad - gap * 2) / span;
+        h = Math.max(110, Math.min((W * 1.4 * 9) / 16, hFit));
         w = (h * 16) / 9;
-        const slack = Math.max(0, H - copyH - pad - gap - 0.685 * h);
+        const slack = Math.max(0, H - copyH - pad - gap * 2 - span * h);
         left = W / 2 - 0.503 * w;
-        top = gap + slack * 0.4 - 0.215 * h;
+        top = gap + slack * 0.5 - 0.215 * h;
       }
       setBox((prev) =>
         prev && Math.abs(prev.w - w) < 1 && Math.abs(prev.h - h) < 1 && Math.abs(prev.top - top) < 1
@@ -1140,7 +1142,7 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
   const pxClass = "pointer-events-none absolute inset-0 will-change-transform";
   // Phones: copy starts just under the case's pedestal.
   const belowCase =
-    isMobile && box ? { top: Math.round(box.top + box.h * 0.9) } : undefined;
+    isMobile && box ? { top: Math.round(box.top + box.h * MOBILE_STACK_END + 8) } : undefined;
 
   return (
     <section
