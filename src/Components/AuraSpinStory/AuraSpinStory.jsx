@@ -50,9 +50,10 @@ const STAGE_BG = "#329132"; // aura-spin.mp4 edge green
 const SPIN_STAGE = "#ffffff";
 const SPIN_DIM = "#ffffff"; // softens the burst behind copy
 // clip-path trims the frame edges, where the studio backdrop is not green.
-const VIDEO_KEY = { filter: "url(#aura-key)", clipPath: "inset(1% 10% 1% 13%)" };
+// The mask melts the table front edge into the white page.
+const VIDEO_KEY = { filter: "url(#aura-key)", clipPath: "inset(1% 10% 1% 13%)", maskImage: "linear-gradient(to bottom, #000 80%, transparent 97%)", WebkitMaskImage: "linear-gradient(to bottom, #000 80%, transparent 97%)" };
 // Same key for the "Open the case" video, on a white dialog.
-const OPEN_KEY = { filter: "url(#aura-key-open)", clipPath: "inset(1% 4% 1% 1%)" };
+const OPEN_KEY = { filter: "url(#aura-key-open)", clipPath: "inset(1% 4% 1% 1%)", maskImage: "linear-gradient(to bottom, #000 80%, transparent 97%)", WebkitMaskImage: "linear-gradient(to bottom, #000 80%, transparent 97%)" };
 
 const SpinKeyFilter = ({ id = "aura-key" }) => (
   <svg width="0" height="0" className="absolute" aria-hidden="true">
@@ -60,7 +61,12 @@ const SpinKeyFilter = ({ id = "aura-key" }) => (
       <feColorMatrix
         type="matrix"
         values="1 0 0 0 0  0.5 0 0.5 0 0  0 0 1 0 0  4.15 -8.3 4.15 0 2.5"
+        result="keyed"
       />
+      {/* Smooth the matte: blurred alpha, multiplied back in, so compression
+          noise on the table edge does not show as jagged pixels. */}
+      <feGaussianBlur in="keyed" stdDeviation="1.2" result="soft" />
+      <feComposite in="keyed" in2="soft" operator="in" />
     </filter>
   </svg>
 );
@@ -635,7 +641,6 @@ const OpenCaseDialog = ({ open, origin, reduced, onClose, data, cart, returnFocu
           className="relative block h-full w-full"
           style={OPEN_KEY}
         />
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%]" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, #ffffff 85%)" }} />
         </span>
         {reduced && !playing && !ended && (
           <button
@@ -901,7 +906,7 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
         const pad = H < 700 ? 20 : 72; // room for "Scroll to explore"
         const gap = 12;
         const hFit = (H - copyH - pad - gap) / 0.685;
-        h = Math.max(110, Math.min((W * 1.5 * 9) / 16, hFit));
+        h = Math.max(110, Math.min((W * 1.65 * 9) / 16, hFit));
         w = (h * 16) / 9;
         const slack = Math.max(0, H - copyH - pad - gap - 0.685 * h);
         left = W / 2 - 0.503 * w;
@@ -1170,8 +1175,6 @@ const PinnedStory = ({ data, cart, isMobile, onVideoTimeout }) => {
               className="h-full w-full object-cover"
               style={VIDEO_KEY}
             />
-            {/* Melt the table front edge into the white page */}
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[12%]" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, #ffffff 85%)" }} />
           </div>
 
           {/* Dim behind intro copy and the price card */}
